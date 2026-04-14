@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  image       String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id               String      @id @default(cuid())
+  slug             String      @unique
+  name             String
+  description      String
+  shortDescription String?
+  price            Int
+  originalPrice    Int?
+  rating           Float       @default(5)
+  sold             Int         @default(0)
+  stock            Int         @default(0)
+  badge            String?
+  image            String
+  occasions        String
+  isFeatured       Boolean     @default(false)
+  isBestSeller     Boolean     @default(false)
+  categoryId       String
+  category         Category    @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+  orderItems       OrderItem[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+model Order {
+  id                 String        @id @default(cuid())
+  code               String        @unique
+  status             String        @default("PENDING_PAYMENT")
+  paymentMethod      String
+  paymentStatus      String        @default("UNPAID")
+  customerName       String
+  phone              String
+  email              String?
+  recipientName      String
+  deliveryAddress    String
+  deliveryDate       DateTime
+  deliveryTime       String
+  orderNote          String?
+  cardMessage        String?
+  subtotal           Int
+  shippingFee        Int
+  total              Int
+  paymentTransactionId String?
+  paymentProviderRef String?
+  paymentUrl         String?
+  items              OrderItem[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  productId String
+  name      String
+  image     String
+  price     Int
+  quantity  Int
+  subtotal  Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: NoAction)
+}
